@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0"
+    >
+
+    <title>Health Track</title>
+
+    <link
+        rel="stylesheet"
+        href="/css/styles.css"
+    >
+</head>
+
+<body>
+
+<div class="page-container">
+
+    <h1>Health Track</h1>
+
+    <h2>
+        Equipment Inventory & Maintenance
+    </h2>
+
+
+    <!-- NAVIGATION BAR -->
+
+    <nav class="nav">
+
+        <a
+            href="/"
+            class="active"
+        >
+            Home
+        </a>
+
+        <a href="/inventory.html">
+            Equipment Inventory
+        </a>
+
+        <a href="/maintenance.html">
+            Maintenance Records
+        </a>
+
+    </nav>
+
+
+    <!-- ADD EQUIPMENT -->
+
+    <div class="section form-section">
+
+        <h3>Add Equipment</h3>
+
+        <form id="equipmentForm">
+
+            <label for="equipmentId">
+                Equipment ID:
+            </label>
+
+            <input
+                id="equipmentId"
+                type="text"
+                placeholder="Example: EQ-001"
+                required
+            >
+
+            <br>
+
+
+            <label for="equipmentType">
+                Equipment Type:
+            </label>
+
+            <input
+                id="equipmentType"
+                type="text"
+                placeholder="Example: Defibrillator"
+                required
+            >
+
+            <br>
+
+
+            <label for="description">
+                Description:
+            </label>
+
+            <input
+                id="description"
+                type="text"
+                placeholder="Equipment description"
+                required
+            >
+
+            <br>
+
+
+            <label for="department">
+                Department:
+            </label>
+
+            <input
+                id="department"
+                type="text"
+                placeholder="Example: Emergency"
+                required
+            >
+
+            <br>
+
+
+            <label for="ownership">
+                Ownership:
+            </label>
+
+            <select
+                id="ownership"
+                required
+            >
+
+                <option value="Owned">
+                    Owned
+                </option>
+
+                <option value="Leased">
+                    Leased
+                </option>
+
+            </select>
+
+
+            <!-- OWNED EQUIPMENT -->
+
+            <div id="ownedFields">
+
+                <h4>
+                    Owned Equipment Information
+                </h4>
+
+
+                <label for="purchaseDate">
+                    Purchase Date:
+                </label>
+
+                <input
+                    id="purchaseDate"
+                    type="date"
+                >
+
+                <br>
+
+
+                <label for="warrantyInfo">
+                    Warranty Information:
+                </label>
+
+                <input
+                    id="warrantyInfo"
+                    type="text"
+                    placeholder="Example: 3-year manufacturer warranty"
+                >
+
+            </div>
+
+
+            <!-- LEASED EQUIPMENT -->
+
+            <div
+                id="leasedFields"
+                style="display: none;"
+            >
+
+                <h4>
+                    Lease Information
+                </h4>
+
+
+                <label for="leaseStart">
+                    Lease Start Date:
+                </label>
+
+                <input
+                    id="leaseStart"
+                    type="date"
+                >
+
+                <br>
+
+
+                <label for="leaseEnd">
+                    Lease End Date:
+                </label>
+
+                <input
+                    id="leaseEnd"
+                    type="date"
+                >
+
+                <br>
+
+
+                <label for="leaseCompany">
+                    Leasing Company:
+                </label>
+
+                <input
+                    id="leaseCompany"
+                    type="text"
+                    placeholder="Company name"
+                >
+
+            </div>
+
+
+            <br>
+
+            <button type="submit">
+                Add Equipment
+            </button>
+
+
+            <div
+                id="equipmentMessage"
+                class="message"
+            ></div>
+
+        </form>
+
+    </div>
+
+
+    <!-- ADD MAINTENANCE -->
+
+    <div class="section form-section">
+
+        <h3>
+            Add Maintenance Record
+        </h3>
+
+        <form id="maintenanceForm">
+
+            <label for="maintenanceEquipmentId">
+                Equipment:
+            </label>
+
+            <select
+                id="maintenanceEquipmentId"
+                required
+            >
+
+                <option value="">
+                    Select Equipment
+                </option>
+
+            </select>
+
+            <br>
+
+
+            <label for="problemType">
+                Problem Type:
+            </label>
+
+            <input
+                id="problemType"
+                type="text"
+                placeholder="Example: Power Failure"
+                required
+            >
+
+            <br>
+
+
+            <label for="problemDescription">
+                Problem Description:
+            </label>
+
+            <br>
+
+            <textarea
+                id="problemDescription"
+                rows="4"
+                placeholder="Describe the equipment problem"
+                required
+            ></textarea>
+
+            <br>
+
+
+            <label for="problemStatus">
+                Status:
+            </label>
+
+            <select
+                id="problemStatus"
+                required
+            >
+
+                <option value="Open">
+                    Open
+                </option>
+
+                <option value="In Progress">
+                    In Progress
+                </option>
+
+                <option value="Resolved">
+                    Resolved
+                </option>
+
+            </select>
+
+            <br>
+
+
+            <label for="resolution">
+                Resolution:
+            </label>
+
+            <br>
+
+            <textarea
+                id="resolution"
+                rows="4"
+                disabled
+                placeholder="Available when status is Resolved"
+            ></textarea>
+
+            <br>
+
+
+            <button type="submit">
+                Add Maintenance Record
+            </button>
+
+
+            <div
+                id="maintenanceMessage"
+                class="message"
+            ></div>
+
+        </form>
+
+    </div>
+
+</div>
+
+
+<script src="/js/common.js"></script>
+<script src="/js/index.js"></script>
+
+</body>
+
+</html>

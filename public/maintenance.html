@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0"
+    >
+
+    <title>
+        Health Track - Maintenance Records
+    </title>
+
+    <link
+        rel="stylesheet"
+        href="/css/styles.css"
+    >
+</head>
+
+<body>
+
+<div class="page-container">
+
+    <h1>Health Track</h1>
+
+    <h2>
+        Maintenance Records
+    </h2>
+
+
+    <!-- NAVIGATION BAR -->
+
+    <nav class="nav">
+
+        <a href="/">
+            Home
+        </a>
+
+        <a href="/inventory.html">
+            Equipment Inventory
+        </a>
+
+        <a
+            href="/maintenance.html"
+            class="active"
+        >
+            Maintenance Records
+        </a>
+
+    </nav>
+
+
+    <!-- SEARCH -->
+
+    <div class="section">
+
+        <h3>
+            Search Maintenance Records
+        </h3>
+
+        <div class="search-bar">
+
+            <input
+                id="search"
+                type="text"
+                placeholder="Equipment ID, problem type, or description"
+            >
+
+
+            <select id="statusFilter">
+
+                <option value="">
+                    All Statuses
+                </option>
+
+                <option value="Open">
+                    Open
+                </option>
+
+                <option value="In Progress">
+                    In Progress
+                </option>
+
+                <option value="Resolved">
+                    Resolved
+                </option>
+
+            </select>
+
+
+            <button
+                type="button"
+                onclick="loadMaintenance()"
+            >
+                Search
+            </button>
+
+
+            <button
+                type="button"
+                onclick="clearSearch()"
+            >
+                Clear
+            </button>
+
+        </div>
+
+    </div>
+
+
+    <!-- MAINTENANCE TABLE -->
+
+    <div class="section wide-section">
+
+        <h3>
+            Maintenance History
+        </h3>
+
+        <div class="table-wrap">
+
+            <table>
+
+                <thead>
+
+                    <tr>
+                        <th>Maintenance ID</th>
+                        <th>Equipment ID</th>
+                        <th>Problem Type</th>
+                        <th>Problem Description</th>
+                        <th>Status</th>
+                        <th>Resolution</th>
+                        <th>Actions</th>
+                    </tr>
+
+                </thead>
+
+
+                <tbody id="maintenanceTable">
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </div>
+
+
+    <!-- EDIT MAINTENANCE -->
+
+    <div
+        id="editSection"
+        class="edit-section form-section"
+    >
+
+        <h3>
+            Edit Maintenance Record
+        </h3>
+
+
+        <p>
+
+            <strong>
+                Maintenance ID:
+            </strong>
+
+            <span id="editMaintenanceId">
+            </span>
+
+        </p>
+
+
+        <p>
+
+            <strong>
+                Equipment ID:
+            </strong>
+
+            <span id="editEquipmentId">
+            </span>
+
+        </p>
+
+
+        <label for="editProblemType">
+            Problem Type:
+        </label>
+
+        <input
+            id="editProblemType"
+            type="text"
+        >
+
+        <br>
+
+
+        <label for="editProblemDescription">
+            Problem Description:
+        </label>
+
+        <br>
+
+        <textarea
+            id="editProblemDescription"
+            rows="4"
+        ></textarea>
+
+        <br>
+
+
+        <label for="editProblemStatus">
+            Status:
+        </label>
+
+        <select id="editProblemStatus">
+
+            <option value="Open">
+                Open
+            </option>
+
+            <option value="In Progress">
+                In Progress
+            </option>
+
+            <option value="Resolved">
+                Resolved
+            </option>
+
+        </select>
+
+        <br>
+
+
+        <label for="editResolution">
+            Resolution:
+        </label>
+
+        <br>
+
+        <textarea
+            id="editResolution"
+            rows="4"
+            disabled
+            placeholder="Available when status is Resolved"
+        ></textarea>
+
+        <br>
+
+
+        <button
+            type="button"
+            onclick="saveEdit()"
+        >
+            Save Changes
+        </button>
+
+
+        <button
+            type="button"
+            onclick="cancelEdit()"
+        >
+            Cancel
+        </button>
+
+    </div>
+
+</div>
+
+
+<script src="/js/common.js"></script>
+<script src="/js/maintenance.js"></script>
+
+</body>
+
+</html>

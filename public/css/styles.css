@@ -1,0 +1,333 @@
+/* ==============================
+   PAGE
+   ============================== */
+
+   * {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    font-family: Arial, Helvetica, sans-serif;
+    background-color: #f4f6f8;
+    color: #222;
+}
+
+.page-container {
+    width: 95%;
+    max-width: 1500px;
+    margin: 0 auto;
+    padding: 30px 0 60px;
+}
+
+h1 {
+    margin: 0 0 5px;
+    font-size: 32px;
+}
+
+h2 {
+    margin: 0 0 25px;
+}
+
+
+/* ==============================
+   NAVIGATION BAR
+   ============================== */
+
+.nav {
+    display: flex;
+    width: 100%;
+
+    background-color: #263746;
+
+    border-radius: 5px;
+
+    margin-bottom: 30px;
+
+    overflow: hidden;
+}
+
+.nav a {
+    display: block;
+
+    padding: 15px 24px;
+
+    color: white;
+
+    text-decoration: none;
+
+    font-weight: bold;
+
+    border-right: 1px solid #53616c;
+}
+
+.nav a:hover {
+    background-color: #3f5363;
+}
+
+.nav a.active {
+    background-color: #5a6f7f;
+}
+
+
+/* ==============================
+   SECTIONS
+   ============================== */
+
+.section,
+.edit-section {
+    background-color: white;
+
+    border: 1px solid #c3c8cc;
+
+    border-radius: 5px;
+
+    padding: 25px;
+
+    margin-bottom: 30px;
+
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
+}
+
+.form-section {
+    max-width: 850px;
+}
+
+.edit-section {
+    display: none;
+}
+
+
+/* ==============================
+   FORMS
+   ============================== */
+
+label {
+    display: inline-block;
+    width: 190px;
+
+    margin: 7px 0;
+
+    vertical-align: top;
+}
+
+input,
+select,
+textarea {
+    font-family: Arial, sans-serif;
+    font-size: 14px;
+
+    padding: 8px;
+
+    margin: 4px 0 10px;
+
+    border: 1px solid #9ea4a8;
+
+    border-radius: 3px;
+}
+
+input,
+select {
+    width: 350px;
+}
+
+textarea {
+    width: 550px;
+    max-width: 100%;
+    min-height: 90px;
+    resize: vertical;
+}
+
+textarea:disabled {
+    background-color: #e9ecef;
+    color: #777;
+}
+
+
+/* ==============================
+   OWNED / LEASED
+   ============================== */
+
+#ownedFields,
+#leasedFields,
+#editOwnedFields,
+#editLeasedFields {
+    max-width: 650px;
+
+    margin-top: 20px;
+
+    padding: 15px 20px;
+
+    background-color: #f7f8f9;
+
+    border-left: 4px solid #657786;
+}
+
+
+/* ==============================
+   SEARCH BAR
+   ============================== */
+
+.search-bar {
+    display: flex;
+
+    align-items: center;
+
+    gap: 8px;
+}
+
+.search-bar input {
+    width: 400px;
+    margin: 0;
+}
+
+.search-bar select {
+    width: 180px;
+    margin: 0;
+}
+
+
+/* ==============================
+   BUTTONS
+   ============================== */
+
+button {
+    padding: 8px 14px;
+
+    border: 1px solid #83898e;
+
+    border-radius: 4px;
+
+    background-color: #e9ecef;
+
+    font-family: Arial, sans-serif;
+
+    cursor: pointer;
+}
+
+button:hover {
+    background-color: #d6dade;
+}
+
+
+/* ==============================
+   TABLE CONTAINER
+   ============================== */
+
+.table-wrap {
+    width: 100%;
+
+    overflow-x: auto;
+
+    margin-top: 15px;
+}
+
+
+/* ==============================
+   TABLE - EXCEL STYLE GRID
+   ============================== */
+
+table {
+    width: 100%;
+
+    min-width: 1100px;
+
+    border-collapse: collapse;
+
+    border: 1px solid #6c757d;
+
+    background-color: white;
+}
+
+th,
+td {
+    border: 1px solid #6c757d;
+
+    padding: 10px 12px;
+
+    text-align: left;
+
+    vertical-align: top;
+}
+
+th {
+    background-color: #e2e6ea;
+
+    font-weight: bold;
+
+    white-space: nowrap;
+}
+
+tbody tr:nth-child(even) {
+    background-color: #f7f7f7;
+}
+
+tbody tr:hover {
+    background-color: #eef2f5;
+}
+
+
+/* Keep action buttons together */
+
+td:last-child {
+    white-space: nowrap;
+}
+
+td button {
+    margin-right: 5px;
+
+    padding: 5px 9px;
+}
+
+
+/* ==============================
+   MESSAGES
+   ============================== */
+
+.message {
+    margin-top: 15px;
+
+    font-weight: bold;
+}
+
+
+/* ==============================
+   MOBILE
+   ============================== */
+
+@media (max-width: 800px) {
+
+    .page-container {
+        width: 94%;
+    }
+
+    .nav {
+        flex-direction: column;
+    }
+
+    .nav a {
+        border-right: none;
+        border-bottom: 1px solid #53616c;
+    }
+
+    label {
+        display: block;
+        width: 100%;
+    }
+
+    input,
+    select,
+    textarea {
+        width: 100%;
+    }
+
+    .search-bar {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .search-bar input,
+    .search-bar select {
+        width: 100%;
+    }
+}

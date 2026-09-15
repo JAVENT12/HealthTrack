@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0"
+    >
+
+    <title>
+        Health Track - Equipment Inventory
+    </title>
+
+    <link
+        rel="stylesheet"
+        href="/css/styles.css"
+    >
+</head>
+
+<body>
+
+<div class="page-container">
+
+    <h1>Health Track</h1>
+
+    <h2>
+        Equipment Inventory
+    </h2>
+
+
+    <!-- NAVIGATION BAR -->
+
+    <nav class="nav">
+
+        <a href="/">
+            Home
+        </a>
+
+        <a
+            href="/inventory.html"
+            class="active"
+        >
+            Equipment Inventory
+        </a>
+
+        <a href="/maintenance.html">
+            Maintenance Records
+        </a>
+
+    </nav>
+
+
+    <!-- SEARCH -->
+
+    <div class="section">
+
+        <h3>
+            Search Equipment
+        </h3>
+
+        <div class="search-bar">
+
+            <input
+                id="search"
+                type="text"
+                placeholder="Search ID, type, description, or department"
+            >
+
+            <button
+                type="button"
+                onclick="loadEquipment()"
+            >
+                Search
+            </button>
+
+            <button
+                type="button"
+                onclick="clearSearch()"
+            >
+                Clear
+            </button>
+
+        </div>
+
+    </div>
+
+
+    <!-- INVENTORY TABLE -->
+
+    <div class="section wide-section">
+
+        <h3>
+            Equipment Inventory
+        </h3>
+
+        <div class="table-wrap">
+
+            <table>
+
+                <thead>
+
+                    <tr>
+                        <th>ID</th>
+                        <th>Type</th>
+                        <th>Description</th>
+                        <th>Department</th>
+                        <th>Ownership</th>
+                        <th>Purchase Date</th>
+                        <th>Warranty</th>
+                        <th>Lease Start</th>
+                        <th>Lease End</th>
+                        <th>Lease Company</th>
+                        <th>Actions</th>
+                    </tr>
+
+                </thead>
+
+                <tbody id="equipmentTable">
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </div>
+
+
+    <!-- EDIT EQUIPMENT -->
+
+    <div
+        id="editSection"
+        class="edit-section form-section"
+    >
+
+        <h3>
+            Edit Equipment
+        </h3>
+
+
+        <p>
+
+            <strong>
+                Equipment ID:
+            </strong>
+
+            <span id="editId">
+            </span>
+
+        </p>
+
+
+        <label for="editType">
+            Equipment Type:
+        </label>
+
+        <input
+            id="editType"
+            type="text"
+        >
+
+        <br>
+
+
+        <label for="editDescription">
+            Description:
+        </label>
+
+        <input
+            id="editDescription"
+            type="text"
+        >
+
+        <br>
+
+
+        <label for="editDepartment">
+            Department:
+        </label>
+
+        <input
+            id="editDepartment"
+            type="text"
+        >
+
+        <br>
+
+
+        <label for="editOwnership">
+            Ownership:
+        </label>
+
+        <select id="editOwnership">
+
+            <option value="Owned">
+                Owned
+            </option>
+
+            <option value="Leased">
+                Leased
+            </option>
+
+        </select>
+
+
+        <!-- OWNED -->
+
+        <div id="editOwnedFields">
+
+            <h4>
+                Owned Equipment Information
+            </h4>
+
+
+            <label for="editPurchaseDate">
+                Purchase Date:
+            </label>
+
+            <input
+                id="editPurchaseDate"
+                type="date"
+            >
+
+            <br>
+
+
+            <label for="editWarranty">
+                Warranty:
+            </label>
+
+            <input
+                id="editWarranty"
+                type="text"
+            >
+
+        </div>
+
+
+        <!-- LEASED -->
+
+        <div
+            id="editLeasedFields"
+            style="display: none;"
+        >
+
+            <h4>
+                Lease Information
+            </h4>
+
+
+            <label for="editLeaseStart">
+                Lease Start:
+            </label>
+
+            <input
+                id="editLeaseStart"
+                type="date"
+            >
+
+            <br>
+
+
+            <label for="editLeaseEnd">
+                Lease End:
+            </label>
+
+            <input
+                id="editLeaseEnd"
+                type="date"
+            >
+
+            <br>
+
+
+            <label for="editLeaseCompany">
+                Lease Company:
+            </label>
+
+            <input
+                id="editLeaseCompany"
+                type="text"
+            >
+
+        </div>
+
+
+        <br>
+
+
+        <button
+            type="button"
+            onclick="saveEdit()"
+        >
+            Save Changes
+        </button>
+
+
+        <button
+            type="button"
+            onclick="cancelEdit()"
+        >
+            Cancel
+        </button>
+
+
+        <div
+            id="editMessage"
+            class="message"
+        ></div>
+
+    </div>
+
+</div>
+
+
+<script src="/js/common.js"></script>
+<script src="/js/inventory.js"></script>
+
+</body>
+
+</html>
