@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en">
+<head>
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<title>Patient Records</title>
+	<style>
+		:root { font-family: Arial, sans-serif; color: #1f2937; background: #f3f6f9; }
+		body { max-width: 1100px; margin: 0 auto; padding: 24px; }
+		h1 { color: #123b59; }
+		section { background: #fff; padding: 20px; margin: 18px 0; border-radius: 8px; box-shadow: 0 1px 4px #0001; }
+		form { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 14px; }
+		label { display: flex; flex-direction: column; gap: 5px; font-weight: 600; }
+		input, select, textarea, button { font: inherit; padding: 9px; border: 1px solid #cbd5e1; border-radius: 4px; }
+		textarea { min-height: 80px; resize: vertical; }
+		.wide { grid-column: 1 / -1; }
+		button { background: #1769aa; color: white; border: 0; cursor: pointer; }
+		button:hover { background: #125483; }
+		.message { min-height: 1.3em; color: #1769aa; }
+		.table-wrap { overflow-x: auto; }
+		table { width: 100%; border-collapse: collapse; }
+		th, td { text-align: left; padding: 10px; border-bottom: 1px solid #e5e7eb; vertical-align: top; }
+		th { background: #eef4f8; }
+	</style>
+</head>
+<body>
+	<h1>Patient Records</h1>
+
+	<section>
+		<h2>Add New Patient</h2>
+		<form id="patient-form">
+			<label>Name <input name="name" required></label>
+			<label>Phone <input name="phone" type="tel" required></label>
+			<label>Address <input name="address" required></label>
+			<label>Date of Birth <input name="dob" type="date" required></label>
+			<label>Gender <select name="gender" required><option value="">Select</option><option>Female</option><option>Male</option><option>Non-binary</option><option>Prefer not to say</option></select></label>
+			<label>Insurance <input name="insurance"></label>
+			<label>Primary Doctor <input name="primaryDoctor" required></label>
+			<button type="submit">Add Patient</button>
+		</form>
+		<p id="patient-message" class="message" role="status"></p>
+	</section>
+
+	<section>
+		<h2>Log Medical Visit / Encounter</h2>
+		<form id="encounter-form">
+			<label>Patient <select id="patient-id" name="patientId" required><option value="">Select a patient</option></select></label>
+			<label>Vitals <textarea name="vitals" placeholder="BP, pulse, temperature..."></textarea></label>
+			<label>Complaints <textarea name="complaints"></textarea></label>
+			<label>Doctor Notes <textarea name="doctorNotes"></textarea></label>
+			<label>Diagnosis <textarea name="diagnosis"></textarea></label>
+			<button type="submit">Save Encounter</button>
+		</form>
+		<p id="encounter-message" class="message" role="status"></p>
+	</section>
+
+	<section>
+		<h2>Past Medical Visits</h2>
+		<div class="table-wrap">
+			<table>
+				<thead><tr><th>Date</th><th>Patient</th><th>Vitals</th><th>Complaints</th><th>Doctor Notes</th><th>Diagnosis</th></tr></thead>
+				<tbody id="encounters"><tr><td colspan="6">Loading...</td></tr></tbody>
+			</table>
+		</div>
+	</section>
+
+	<script>
+		const patientForm = document.querySelector('#patient-form');
+		const encounterForm = document.querySelector('#encounter-form');
+		const patientSelect = document.querySelector('#patient-id');
+		const rows = document.querySelector('#encounters');
+		let patients = [];
+
+		const value = (item, ...keys) => keys.map(key => item?.[key]).find(v => v !== undefined && v !== null) || '';
+		const json = form => Object.fromEntries(new FormData(form));
+		const escapeHtml = text => String(text ?? '').replace(/[&<>'"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;',"'":'&#39;','"':'&quot;'}[c]));
+
+		async function loadData() {
+			try {
+				const [patientResponse, encounterResponse] = await Promise.all([fetch('/api/patients'), fetch('/api/encounters')]);
+				if (!patientResponse.ok || !encounterResponse.ok) throw new Error('Unable to load records.');
+				patients = await patientResponse.json();
+				const encounters = await encounterResponse.json();
+				patientSelect.innerHTML = '<option value="">Select a patient</option>' + patients.map(p => `<option value="${escapeHtml(value(p, 'id', '_id'))}">${escapeHtml(value(p, 'name', 'patientName'))}</option>`).join('');
+				const names = Object.fromEntries(patients.map(p => [value(p, 'id', '_id'), value(p, 'name', 'patientName')]));
+				encounters.sort((a, b) => new Date(value(b, 'date', 'visitDate', 'createdAt')) - new Date(value(a, 'date', 'visitDate', 'createdAt')));
+				rows.innerHTML = encounters.length ? encounters.map(e => `<tr><td>${escapeHtml(value(e, 'date', 'visitDate', 'createdAt'))}</td><td>${escapeHtml(names[value(e, 'patientId', 'patient_id')] || value(e, 'patientName'))}</td><td>${escapeHtml(e.vitals)}</td><td>${escapeHtml(e.complaints)}</td><td>${escapeHtml(value(e, 'doctorNotes', 'notes'))}</td><td>${escapeHtml(e.diagnosis)}</td></tr>`).join('') : '<tr><td colspan="6">No visits recorded.</td></tr>';
+			} catch (error) { rows.innerHTML = `<tr><td colspan="6">${escapeHtml(error.message)}</td></tr>`; }
+		}
+
+		async function submit(form, endpoint, messageId) {
+			const response = await fetch(endpoint, { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(json(form)) });
+			if (!response.ok) throw new Error('Request failed.');
+			document.querySelector(messageId).textContent = 'Saved successfully.';
+			form.reset(); await loadData();
+		}
+		patientForm.addEventListener('submit', async e => { e.preventDefault(); try { await submit(patientForm, '/api/patients', '#patient-message'); } catch (err) { document.querySelector('#patient-message').textContent = err.message; } });
+		encounterForm.addEventListener('submit', async e => { e.preventDefault(); try { await submit(encounterForm, '/api/encounters', '#encounter-message'); } catch (err) { document.querySelector('#encounter-message').textContent = err.message; } });
+		loadData();
+	</script>
+</body>
+</html>

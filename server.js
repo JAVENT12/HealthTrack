@@ -114,7 +114,230 @@ db.exec(`
         FOREIGN KEY (equipment_id)
             REFERENCES equipment(equipment_id)
     );
+
+
+    CREATE TABLE IF NOT EXISTS patients (
+
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+
+        name TEXT NOT NULL,
+
+        phone TEXT NOT NULL,
+
+        address TEXT NOT NULL,
+
+        dob TEXT NOT NULL,
+
+        gender TEXT NOT NULL,
+
+        insurance TEXT,
+
+        primary_doctor TEXT NOT NULL
+    );
+
+
+    CREATE TABLE IF NOT EXISTS encounters (
+
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+
+        patient_id INTEGER NOT NULL,
+
+        vitals TEXT,
+
+        complaints TEXT,
+
+        doctor_notes TEXT,
+
+        diagnosis TEXT,
+
+        created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+
+        FOREIGN KEY (patient_id)
+            REFERENCES patients(id)
+            ON DELETE CASCADE
+    );
 `);
+
+
+// ========================================
+// PATIENTS
+// ========================================
+
+app.get("/api/patients", (req, res) => {
+
+    const patients =
+        db.prepare(`
+            SELECT
+                id,
+                name,
+                phone,
+                address,
+                dob,
+                gender,
+                insurance,
+                primary_doctor AS primaryDoctor
+            FROM patients
+            ORDER BY id DESC
+        `).all();
+
+
+    res.json(patients);
+
+});
+
+
+app.post("/api/patients", (req, res) => {
+
+    const {
+        name,
+        phone,
+        address,
+        dob,
+        gender,
+        insurance,
+        primaryDoctor
+    } = req.body;
+
+
+    if (
+        !name ||
+        !phone ||
+        !address ||
+        !dob ||
+        !gender ||
+        !primaryDoctor
+    ) {
+
+        return res.status(400).json({
+            error:
+                "Required patient information is missing."
+        });
+
+    }
+
+
+    const result =
+        db.prepare(`
+            INSERT INTO patients (
+                name,
+                phone,
+                address,
+                dob,
+                gender,
+                insurance,
+                primary_doctor
+            )
+            VALUES (?, ?, ?, ?, ?, ?, ?)
+        `).run(
+            name,
+            phone,
+            address,
+            dob,
+            gender,
+            insurance || null,
+            primaryDoctor
+        );
+
+
+    res.status(201).json({
+        id: result.lastInsertRowid,
+        message: "Patient added successfully."
+    });
+
+});
+
+
+app.get("/api/patients/:id/encounters", (req, res) => {
+
+    const encounters =
+        db.prepare(`
+            SELECT
+                id,
+                patient_id AS patientId,
+                vitals,
+                complaints,
+                doctor_notes AS doctorNotes,
+                diagnosis,
+                created_at AS date
+            FROM encounters
+            WHERE patient_id = ?
+            ORDER BY created_at DESC, id DESC
+        `).all(
+            req.params.id
+        );
+
+
+    res.json(encounters);
+
+});
+
+
+app.post("/api/encounters", (req, res) => {
+
+    const {
+        patientId,
+        vitals,
+        complaints,
+        doctorNotes,
+        diagnosis
+    } = req.body;
+
+
+    if (!patientId) {
+
+        return res.status(400).json({
+            error:
+                "Patient ID is required."
+        });
+
+    }
+
+
+    const patient =
+        db.prepare(`
+            SELECT id
+            FROM patients
+            WHERE id = ?
+        `).get(
+            patientId
+        );
+
+
+    if (!patient) {
+
+        return res.status(404).json({
+            error:
+                "Patient not found."
+        });
+
+    }
+
+
+    const result =
+        db.prepare(`
+            INSERT INTO encounters (
+                patient_id,
+                vitals,
+                complaints,
+                doctor_notes,
+                diagnosis
+            )
+            VALUES (?, ?, ?, ?, ?)
+        `).run(
+            patientId,
+            vitals || null,
+            complaints || null,
+            doctorNotes || null,
+            diagnosis || null
+        );
+
+
+    res.status(201).json({
+        id: result.lastInsertRowid,
+        message: "Encounter added successfully."
+    });
+
+});
 
 
 // ========================================
