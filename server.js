@@ -156,6 +156,46 @@ db.exec(`
             REFERENCES patients(id)
             ON DELETE CASCADE
     );
+
+    CREATE TABLE IF NOT EXISTS medications (
+
+        medication_id TEXT PRIMARY KEY,
+
+        name TEXT NOT NULL,
+
+        description TEXT NOT NULL,
+
+        recommended_dosage TEXT NOT NULL,
+
+        recommended_frequency TEXT NOT NULL,
+
+        side_effects TEXT,
+
+        drug_interactions TEXT
+    );
+
+
+    CREATE TABLE IF NOT EXISTS prescriptions (
+
+        prescription_id TEXT PRIMARY KEY,
+
+        patient_name TEXT NOT NULL,
+
+        physician_name TEXT NOT NULL,
+
+        medication_id TEXT NOT NULL,
+
+        dosage TEXT NOT NULL,
+
+        frequency TEXT NOT NULL,
+
+        date_filled TEXT NOT NULL,
+
+        pharmacist TEXT NOT NULL,
+
+        FOREIGN KEY (medication_id)
+            REFERENCES medications(medication_id)
+    );
 `);
 
 
@@ -1032,6 +1072,387 @@ app.delete("/api/maintenance/:id", (req, res) => {
 
 });
 
+// ========================================
+// MEDICATIONS
+// ========================================
+
+app.get("/api/medications", (req, res) => {
+
+    const medications =
+        db.prepare(`
+            SELECT *
+            FROM medications
+            ORDER BY name
+        `).all();
+
+    res.json(medications);
+});
+
+
+app.post("/api/medications", (req, res) => {
+
+    const {
+        medication_id,
+        name,
+        description,
+        recommended_dosage,
+        recommended_frequency,
+        side_effects,
+        drug_interactions
+    } = req.body;
+
+
+    if (
+        !medication_id ||
+        !name ||
+        !description ||
+        !recommended_dosage ||
+        !recommended_frequency
+    ) {
+
+        return res.status(400).json({
+            error:
+                "Required medication information is missing"
+        });
+    }
+
+
+    try {
+
+        db.prepare(`
+            INSERT INTO medications (
+                medication_id,
+                name,
+                description,
+                recommended_dosage,
+                recommended_frequency,
+                side_effects,
+                drug_interactions
+            )
+            VALUES (?, ?, ?, ?, ?, ?, ?)
+        `).run(
+            medication_id,
+            name,
+            description,
+            recommended_dosage,
+            recommended_frequency,
+            side_effects || null,
+            drug_interactions || null
+        );
+
+
+        res.status(201).json({
+            message:
+                "Medication added successfully"
+        });
+
+    } catch (error) {
+
+        res.status(400).json({
+            error:
+                "Medication ID already exists"
+        });
+    }
+});
+
+
+// ========================================
+// PRESCRIPTIONS
+// ========================================
+
+app.get("/api/prescriptions", (req, res) => {
+
+    const search =
+        (req.query.search || "").trim();
+
+
+    const prescriptions =
+        db.prepare(`
+            SELECT
+                p.prescription_id,
+                p.patient_name,
+                p.physician_name,
+                p.medication_id,
+                m.name AS medication_name,
+                p.dosage,
+                p.frequency,
+                p.date_filled,
+                p.pharmacist
+            FROM prescriptions p
+            JOIN medications m
+                ON p.medication_id =
+                   m.medication_id
+            WHERE
+                p.prescription_id LIKE ?
+                OR p.patient_name LIKE ?
+                OR m.name LIKE ?
+            ORDER BY
+                p.date_filled DESC,
+                p.prescription_id
+        `).all(
+            "%" + search + "%",
+            "%" + search + "%",
+            "%" + search + "%"
+        );
+
+
+    res.json(prescriptions);
+});
+
+
+app.post("/api/prescriptions", (req, res) => {
+
+    const {
+        prescription_id,
+        patient_name,
+        physician_name,
+        medication_id,
+        dosage,
+        frequency,
+        date_filled,
+        pharmacist
+    } = req.body;
+
+
+    if (
+        !prescription_id ||
+        !patient_name ||
+        !physician_name ||
+        !medication_id ||
+        !dosage ||
+        !frequency ||
+        !date_filled ||
+        !pharmacist
+    ) {
+
+        return res.status(400).json({
+            error:
+                "Required prescription information is missing"
+        });
+    }
+
+
+    const medication =
+        db.prepare(`
+            SELECT medication_id
+            FROM medications
+            WHERE medication_id = ?
+        `).get(medication_id);
+
+
+    if (!medication) {
+
+        return res.status(400).json({
+            error:
+                "The selected medication does not exist"
+        });
+    }
+
+
+    try {
+
+        db.prepare(`
+            INSERT INTO prescriptions (
+                prescription_id,
+                patient_name,
+                physician_name,
+                medication_id,
+                dosage,
+                frequency,
+                date_filled,
+                pharmacist
+            )
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+        `).run(
+            prescription_id,
+            patient_name,
+            physician_name,
+            medication_id,
+            dosage,
+            frequency,
+            date_filled,
+            pharmacist
+        );
+
+
+        res.status(201).json({
+            message:
+                "Prescription added successfully"
+        });
+
+    } catch (error) {
+
+        res.status(400).json({
+            error:
+                "Prescription ID already exists"
+        });
+    }
+});
+
+
+app.delete(
+    "/api/prescriptions/:id",
+    (req, res) => {
+
+        const result =
+            db.prepare(`
+                DELETE FROM prescriptions
+                WHERE prescription_id = ?
+            `).run(req.params.id);
+
+
+        if (result.changes === 0) {
+
+            return res.status(404).json({
+                error:
+                    "Prescription not found"
+            });
+        }
+
+
+        res.json({
+            message:
+                "Prescription deleted successfully"
+        });
+    }
+);
+
+
+// ========================================
+// PHARMACY REPORTS
+// ========================================
+
+app.get(
+    "/api/pharmacy/reports",
+    (req, res) => {
+
+        const type =
+            req.query.type || "patient";
+
+        const name =
+            (req.query.name || "").trim();
+
+        const startDate =
+            req.query.startDate || "";
+
+        const endDate =
+            req.query.endDate || "";
+
+
+        const dates = [];
+
+        let dateFilter = "";
+
+
+        if (startDate) {
+
+            dateFilter +=
+                " AND p.date_filled >= ?";
+
+            dates.push(startDate);
+        }
+
+
+        if (endDate) {
+
+            dateFilter +=
+                " AND p.date_filled <= ?";
+
+            dates.push(endDate);
+        }
+
+
+        if (type === "monthly") {
+
+            const results =
+                db.prepare(`
+                    SELECT
+                        substr(
+                            p.date_filled,
+                            1,
+                            7
+                        ) AS month,
+
+                        m.name AS medication_name,
+
+                        p.physician_name,
+
+                        COUNT(*) AS
+                            total_prescriptions
+
+                    FROM prescriptions p
+
+                    JOIN medications m
+                        ON p.medication_id =
+                           m.medication_id
+
+                    WHERE 1 = 1
+                    ${dateFilter}
+
+                    GROUP BY
+                        month,
+                        m.name,
+                        p.physician_name
+
+                    ORDER BY
+                        month DESC,
+                        m.name,
+                        p.physician_name
+                `).all(...dates);
+
+
+            return res.json(results);
+        }
+
+
+        if (!name) {
+
+            return res.status(400).json({
+                error:
+                    "Enter a patient or physician name"
+            });
+        }
+
+
+        const field =
+            type === "physician"
+                ? "p.physician_name"
+                : "p.patient_name";
+
+
+        const results =
+            db.prepare(`
+                SELECT
+                    p.prescription_id,
+                    p.patient_name,
+                    p.physician_name,
+                    m.name AS medication_name,
+                    p.dosage,
+                    p.frequency,
+                    p.date_filled,
+                    p.pharmacist
+
+                FROM prescriptions p
+
+                JOIN medications m
+                    ON p.medication_id =
+                       m.medication_id
+
+                WHERE
+                    ${field} LIKE ?
+                    ${dateFilter}
+
+                ORDER BY
+                    p.date_filled DESC
+            `).all(
+                "%" + name + "%",
+                ...dates
+            );
+
+
+        res.json(results);
+    }
+);
 
 // ========================================
 // START SERVER

@@ -1,0 +1,475 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0"
+    >
+
+    <title>Pharmacy Order Tracking</title>
+
+    <link
+        rel="stylesheet"
+        href="/css/styles.css"
+    >
+</head>
+
+<body>
+
+<div class="page-container">
+
+    <h1>Health Track</h1>
+    <h2>Pharmacy Order Tracking</h2>
+
+    <nav class="nav">
+        <a href="/">Home</a>
+
+        <a
+            href="/pharmacy.html"
+            class="active"
+        >
+            Pharmacy Orders
+        </a>
+    </nav>
+
+
+    <!-- ADD MEDICATION -->
+
+    <div class="section form-section">
+        
+        <h3>Add Medication</h3>
+
+        <form id="medicationForm">
+
+            <label for="medicationId">
+                Medication ID:
+            </label>
+
+            <input
+                id="medicationId"
+                type="text"
+                placeholder="Example: MED-001"
+                required
+            >
+
+            <br>
+
+            <label for="medicationName">
+                Medication Name:
+            </label>
+
+            <input
+                id="medicationName"
+                type="text"
+                placeholder="Example: Amoxicillin"
+                required
+            >
+
+            <br>
+
+            <label for="medicationDescription">
+                Use or Description:
+            </label>
+
+            <textarea
+                id="medicationDescription"
+                placeholder="Describe the medication and its use"
+                required
+            ></textarea>
+
+            <br>
+
+            <label for="recommendedDosage">
+                Recommended Dosage:
+            </label>
+
+            <input
+                id="recommendedDosage"
+                type="text"
+                placeholder="Example: 500 mg"
+                required
+            >
+
+            <br>
+
+            <label for="recommendedFrequency">
+                Recommended Frequency:
+            </label>
+
+            <input
+                id="recommendedFrequency"
+                type="text"
+                placeholder="Example: Three times daily"
+                required
+            >
+
+            <br>
+
+            <label for="sideEffects">
+                Side Effects:
+            </label>
+
+            <textarea
+                id="sideEffects"
+                placeholder="Enter known side effects"
+            ></textarea>
+
+            <br>
+
+            <label for="drugInteractions">
+                Drug Interactions:
+            </label>
+
+            <textarea
+                id="drugInteractions"
+                placeholder="Enter known drug interactions"
+            ></textarea>
+
+            <br>
+
+            <button type="submit">
+                Add Medication
+            </button>
+
+            <div
+                id="medicationMessage"
+                class="message"
+            ></div>
+
+        </form>
+
+    </div>
+
+
+    <!-- ADD PRESCRIPTION -->
+
+    <div class="section form-section">
+
+        <h3>Add Prescription</h3>
+
+        <form id="prescriptionForm">
+
+            <label for="prescriptionId">
+                Prescription ID:
+            </label>
+
+            <input
+                id="prescriptionId"
+                type="text"
+                placeholder="Example: RX-001"
+                required
+            >
+
+            <br>
+
+            <label for="patientName">
+                Patient Name:
+            </label>
+
+            <input
+                id="patientName"
+                type="text"
+                required
+            >
+
+            <br>
+
+            <label for="physicianName">
+                Physician Name:
+            </label>
+
+            <input
+                id="physicianName"
+                type="text"
+                required
+            >
+
+            <br>
+
+            <label for="prescriptionMedication">
+                Medication:
+            </label>
+
+            <select
+                id="prescriptionMedication"
+                required
+            >
+                <option value="">
+                    Select Medication
+                </option>
+            </select>
+
+            <br>
+
+            <label for="dosage">
+                Dosage:
+            </label>
+
+            <input
+                id="dosage"
+                type="text"
+                placeholder="Example: 500 mg"
+                required
+            >
+
+            <br>
+
+            <label for="frequency">
+                Frequency:
+            </label>
+
+            <input
+                id="frequency"
+                type="text"
+                placeholder="Example: Twice daily"
+                required
+            >
+
+            <br>
+
+            <label for="dateFilled">
+                Date Filled:
+            </label>
+
+            <input
+                id="dateFilled"
+                type="date"
+                required
+            >
+
+            <br>
+
+            <label for="pharmacist">
+                Pharmacist:
+            </label>
+
+            <input
+                id="pharmacist"
+                type="text"
+                required
+            >
+
+            <br>
+
+            <button type="submit">
+                Add Prescription
+            </button>
+
+            <div
+                id="prescriptionMessage"
+                class="message"
+            ></div>
+
+        </form>
+
+    </div>
+
+
+    <!-- SEARCH PRESCRIPTIONS -->
+
+    <div class="section">
+
+        <h3>Search Prescriptions</h3>
+
+        <div class="search-bar">
+
+            <input
+                id="prescriptionSearch"
+                type="text"
+                placeholder="Prescription ID, patient, or medication"
+            >
+
+            <button
+                type="button"
+                onclick="loadPrescriptions()"
+            >
+                Search
+            </button>
+
+            <button
+                type="button"
+                onclick="clearPrescriptionSearch()"
+            >
+                Clear
+            </button>
+
+        </div>
+
+    </div>
+
+
+    <!-- PRESCRIPTION TABLE -->
+
+    <div class="section wide-section">
+
+        <h3>Prescription Records</h3>
+
+        <div class="table-wrap">
+
+            <table>
+
+                <thead>
+                    <tr>
+                        <th>Prescription ID</th>
+                        <th>Patient</th>
+                        <th>Physician</th>
+                        <th>Medication</th>
+                        <th>Dosage</th>
+                        <th>Frequency</th>
+                        <th>Date Filled</th>
+                        <th>Pharmacist</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+
+                <tbody id="prescriptionTable">
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </div>
+
+
+    <!-- MEDICATION TABLE -->
+
+    <div class="section wide-section">
+
+        <h3>Medication Directory</h3>
+
+        <div class="table-wrap">
+
+            <table>
+
+                <thead>
+                    <tr>
+                        <th>Medication ID</th>
+                        <th>Name</th>
+                        <th>Use or Description</th>
+                        <th>Recommended Dosage</th>
+                        <th>Recommended Frequency</th>
+                        <th>Side Effects</th>
+                        <th>Drug Interactions</th>
+                    </tr>
+                </thead>
+
+                <tbody id="medicationTable">
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </div>
+
+
+    <!-- REPORTS -->
+
+    <div class="section form-section">
+
+        <h3>Pharmacy Reports</h3>
+
+        <label for="reportType">
+            Report Type:
+        </label>
+
+        <select id="reportType">
+            <option value="patient">
+                Patient Prescriptions
+            </option>
+
+            <option value="physician">
+                Physician Prescriptions
+            </option>
+
+            <option value="monthly">
+                Monthly Summary
+            </option>
+        </select>
+
+        <br>
+
+        <label for="reportName">
+            Patient or Physician:
+        </label>
+
+        <input
+            id="reportName"
+            type="text"
+            placeholder="Enter a name"
+        >
+
+        <br>
+
+        <label for="reportStartDate">
+            Start Date:
+        </label>
+
+        <input
+            id="reportStartDate"
+            type="date"
+        >
+
+        <br>
+
+        <label for="reportEndDate">
+            End Date:
+        </label>
+
+        <input
+            id="reportEndDate"
+            type="date"
+        >
+
+        <br>
+
+        <button
+            type="button"
+            onclick="generateReport()"
+        >
+            Generate Report
+        </button>
+
+        <div
+            id="reportMessage"
+            class="message"
+        ></div>
+
+    </div>
+
+
+    <div
+        id="reportSection"
+        class="section wide-section"
+        style="display: none;"
+    >
+
+        <h3>Report Results</h3>
+
+        <div class="table-wrap">
+
+            <table>
+
+                <thead id="reportTableHead">
+                </thead>
+
+                <tbody id="reportTableBody">
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </div>
+
+</div>
+
+<script src="/js/common.js"></script>
+<script src="/js/pharmacy.js"></script>
+
+</body>
+</html>
