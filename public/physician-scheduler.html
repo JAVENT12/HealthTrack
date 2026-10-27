@@ -23,7 +23,7 @@
 		}
 
 		section {
-			background: white;
+			background: #fff;
 			padding: 20px;
 			margin: 18px 0;
 			border-radius: 8px;
@@ -43,7 +43,21 @@
 			font-weight: 600;
 		}
 
-		input, select, textarea, button {
+		.checkbox-label {
+			flex-direction: row;
+			align-items: center;
+			align-self: end;
+			padding: 9px 0;
+		}
+
+		.checkbox-label input {
+			width: auto;
+		}
+
+		input,
+		select,
+		textarea,
+		button {
 			font: inherit;
 			padding: 9px;
 			border: 1px solid #cbd5e1;
@@ -57,7 +71,7 @@
 
 		button {
 			background: #1769aa;
-			color: white;
+			color: #fff;
 			border: 0;
 			cursor: pointer;
 		}
@@ -70,9 +84,18 @@
 			background: #64748b;
 		}
 
+		.secondary:hover {
+			background: #475569;
+		}
+
 		.message {
 			min-height: 1.3em;
 			color: #1769aa;
+		}
+
+		.help-text {
+			color: #475569;
+			font-size: 0.92rem;
 		}
 
 		.table-wrap {
@@ -84,10 +107,12 @@
 			border-collapse: collapse;
 		}
 
-		th, td {
+		th,
+		td {
 			text-align: left;
 			padding: 10px;
 			border-bottom: 1px solid #e5e7eb;
+			vertical-align: top;
 		}
 
 		th {
@@ -102,12 +127,23 @@
 		}
 
 		@media print {
-			form, .actions, .message, #block-section {
-				display: none;
+			.no-print,
+			form,
+			.actions,
+			.message,
+			.help-text {
+				display: none !important;
+			}
+
+			body {
+				max-width: none;
+				padding: 0;
+				background: #fff;
 			}
 
 			section {
 				box-shadow: none;
+				padding: 0;
 			}
 		}
 	</style>
@@ -116,8 +152,72 @@
 <body>
 	<h1>Physician Scheduler</h1>
 
-	<section>
+	<section class="no-print">
+		<h2>Physician Information</h2>
+
+		<form id="physician-form">
+			<label>
+				Physician Name
+				<input name="name" required>
+			</label>
+
+			<label>
+				Employee ID
+				<input name="employeeId" required>
+			</label>
+
+			<label>
+				Phone/Pager Number
+				<input name="phone" type="tel" required>
+			</label>
+
+			<label>
+				Normal Work Days
+				<input name="workDays" placeholder="Monday–Friday" required>
+			</label>
+
+			<label>
+				Workday Start Time
+				<input name="startTime" type="time" required>
+			</label>
+
+			<label>
+				Workday End Time
+				<input name="endTime" type="time" required>
+			</label>
+
+			<button type="submit">Add Physician</button>
+		</form>
+
+		<p id="physician-message" class="message" role="status"></p>
+
+		<div class="table-wrap">
+			<table>
+				<thead>
+					<tr>
+						<th>Name</th>
+						<th>Employee ID</th>
+						<th>Phone/Pager</th>
+						<th>Normal Work Days</th>
+						<th>Normal Hours</th>
+					</tr>
+				</thead>
+
+				<tbody id="physician-list">
+					<tr>
+						<td colspan="5">Loading physicians...</td>
+					</tr>
+				</tbody>
+			</table>
+		</div>
+	</section>
+
+	<section class="no-print">
 		<h2>Schedule a Patient Appointment</h2>
+
+		<p class="help-text">
+			Appointments may be scheduled in 30-minute time slots within the next two months.
+		</p>
 
 		<form id="appointment-form">
 			<label>
@@ -153,24 +253,24 @@
 				Time
 				<select name="time" required>
 					<option value="">Select a time</option>
-					<option>08:00</option>
-					<option>08:30</option>
-					<option>09:00</option>
-					<option>09:30</option>
-					<option>10:00</option>
-					<option>10:30</option>
-					<option>11:00</option>
-					<option>11:30</option>
-					<option>12:00</option>
-					<option>12:30</option>
-					<option>13:00</option>
-					<option>13:30</option>
-					<option>14:00</option>
-					<option>14:30</option>
-					<option>15:00</option>
-					<option>15:30</option>
-					<option>16:00</option>
-					<option>16:30</option>
+					<option value="08:00">8:00 AM</option>
+					<option value="08:30">8:30 AM</option>
+					<option value="09:00">9:00 AM</option>
+					<option value="09:30">9:30 AM</option>
+					<option value="10:00">10:00 AM</option>
+					<option value="10:30">10:30 AM</option>
+					<option value="11:00">11:00 AM</option>
+					<option value="11:30">11:30 AM</option>
+					<option value="12:00">12:00 PM</option>
+					<option value="12:30">12:30 PM</option>
+					<option value="13:00">1:00 PM</option>
+					<option value="13:30">1:30 PM</option>
+					<option value="14:00">2:00 PM</option>
+					<option value="14:30">2:30 PM</option>
+					<option value="15:00">3:00 PM</option>
+					<option value="15:30">3:30 PM</option>
+					<option value="16:00">4:00 PM</option>
+					<option value="16:30">4:30 PM</option>
 				</select>
 			</label>
 
@@ -179,7 +279,17 @@
 				<textarea name="reason"></textarea>
 			</label>
 
+			<label class="checkbox-label">
+				<input
+					name="searchOtherPhysicians"
+					type="checkbox"
+					value="true"
+				>
+				Search other physicians if unavailable
+			</label>
+
 			<button type="submit">Schedule Appointment</button>
+
 			<button type="button" id="next-available" class="secondary">
 				Find Next Available
 			</button>
@@ -188,8 +298,13 @@
 		<p id="appointment-message" class="message" role="status"></p>
 	</section>
 
-	<section id="block-section">
+	<section id="block-section" class="no-print">
 		<h2>Block Physician Time</h2>
+
+		<p class="help-text">
+			Block 30 minutes, a half day, a full day, or a full week for
+			meetings, vacations, and conferences.
+		</p>
 
 		<form id="block-form">
 			<label>
@@ -200,13 +315,34 @@
 			</label>
 
 			<label>
+				Block Length
+				<select id="block-length" name="blockLength" required>
+					<option value="custom">Custom</option>
+					<option value="30">30 Minutes</option>
+					<option value="240">Half Day</option>
+					<option value="480">Full Day</option>
+					<option value="10080">One Week</option>
+				</select>
+			</label>
+
+			<label>
 				Start
-				<input name="start" type="datetime-local" required>
+				<input
+					id="block-start"
+					name="start"
+					type="datetime-local"
+					required
+				>
 			</label>
 
 			<label>
 				End
-				<input name="end" type="datetime-local" required>
+				<input
+					id="block-end"
+					name="end"
+					type="datetime-local"
+					required
+				>
 			</label>
 
 			<label>
@@ -224,10 +360,10 @@
 		<p id="block-message" class="message" role="status"></p>
 	</section>
 
-	<section>
-		<h2>View Schedule</h2>
+	<section id="schedule-report">
+		<h2>Physician Schedule Report</h2>
 
-		<form id="filter-form">
+		<form id="filter-form" class="no-print">
 			<label>
 				Physician
 				<select id="filter-physician-id" name="physicianId">
@@ -241,20 +377,23 @@
 			</label>
 
 			<label>
-				View
+				Report Type
 				<select id="schedule-view" name="view">
-					<option value="daily">Daily</option>
-					<option value="weekly">Weekly</option>
+					<option value="daily">Daily Schedule</option>
+					<option value="weekly">Weekly Schedule</option>
 				</select>
 			</label>
 
 			<button type="submit">View Schedule</button>
 		</form>
 
-		<div class="actions">
-			<button type="button" onclick="window.print()">Print Schedule</button>
+		<div class="actions no-print">
+			<button type="button" onclick="window.print()">
+				Print Schedule
+			</button>
 		</div>
 
+		<p id="report-description"></p>
 		<p id="schedule-message" class="message" role="status"></p>
 
 		<div class="table-wrap">
@@ -281,18 +420,33 @@
 	</section>
 
 	<script>
-		const appointmentForm = document.querySelector('#appointment-form');
-		const blockForm = document.querySelector('#block-form');
-		const filterForm = document.querySelector('#filter-form');
-		const appointmentRows = document.querySelector('#appointments');
+		const physicianForm =
+			document.querySelector('#physician-form');
+
+		const appointmentForm =
+			document.querySelector('#appointment-form');
+
+		const blockForm =
+			document.querySelector('#block-form');
+
+		const filterForm =
+			document.querySelector('#filter-form');
+
+		const physicianList =
+			document.querySelector('#physician-list');
+
+		const appointmentRows =
+			document.querySelector('#appointments');
 
 		let patients = [];
 		let physicians = [];
 
 		const value = (item, ...keys) =>
-			keys.map(key => item?.[key])
+			keys
+				.map(key => item?.[key])
 				.find(itemValue =>
-					itemValue !== undefined && itemValue !== null
+					itemValue !== undefined &&
+					itemValue !== null
 				) || '';
 
 		const formJson = form =>
@@ -301,30 +455,78 @@
 		const escapeHtml = text =>
 			String(text ?? '').replace(
 				/[&<>'"]/g,
-				char => ({
+				character => ({
 					'&': '&amp;',
 					'<': '&lt;',
 					'>': '&gt;',
 					"'": '&#39;',
 					'"': '&quot;'
-				}[char])
+				}[character])
 			);
 
-		function setDefaultDates() {
-			const today = new Date().toISOString().split('T')[0];
-			document.querySelector('#appointment-date').min = today;
-			document.querySelector('#appointment-date').value = today;
-			document.querySelector('#filter-date').value = today;
+		function formatDateInput(date) {
+			const year = date.getFullYear();
+
+			const month = String(
+				date.getMonth() + 1
+			).padStart(2, '0');
+
+			const day = String(
+				date.getDate()
+			).padStart(2, '0');
+
+			return `${year}-${month}-${day}`;
 		}
 
-		function fillSelect(selectId, items, firstOption, nameKeys) {
-			const select = document.querySelector(selectId);
+		function setDefaultDates() {
+			const todayDate = new Date();
+			const maximumDate = new Date(todayDate);
+
+			maximumDate.setMonth(
+				maximumDate.getMonth() + 2
+			);
+
+			const today =
+				formatDateInput(todayDate);
+
+			const twoMonthsFromToday =
+				formatDateInput(maximumDate);
+
+			const appointmentDate =
+				document.querySelector('#appointment-date');
+
+			appointmentDate.min = today;
+			appointmentDate.max = twoMonthsFromToday;
+
+			if (!appointmentDate.value) {
+				appointmentDate.value = today;
+			}
+
+			if (!document.querySelector('#filter-date').value) {
+				document.querySelector('#filter-date').value =
+					today;
+			}
+		}
+
+		function fillSelect(
+			selectId,
+			items,
+			firstOption,
+			nameKeys
+		) {
+			const select =
+				document.querySelector(selectId);
+
+			const currentValue = select.value;
 
 			select.innerHTML =
 				`<option value="">${firstOption}</option>` +
 				items.map(item => {
-					const id = value(item, 'id', '_id');
-					const name = value(item, ...nameKeys);
+					const id =
+						value(item, 'id', '_id');
+
+					const name =
+						value(item, ...nameKeys);
 
 					return `
 						<option value="${escapeHtml(id)}">
@@ -332,22 +534,204 @@
 						</option>
 					`;
 				}).join('');
+
+			if (
+				[...select.options].some(
+					option => option.value === currentValue
+				)
+			) {
+				select.value = currentValue;
+			}
+		}
+
+		function displayPhysicians() {
+			physicianList.innerHTML = physicians.length
+				? physicians.map(physician => `
+					<tr>
+						<td>
+							${escapeHtml(
+								value(
+									physician,
+									'name',
+									'physicianName'
+								)
+							)}
+						</td>
+
+						<td>
+							${escapeHtml(
+								value(
+									physician,
+									'employeeId',
+									'employee_id'
+								)
+							)}
+						</td>
+
+						<td>
+							${escapeHtml(
+								value(
+									physician,
+									'phone',
+									'pager',
+									'cellPhone'
+								)
+							)}
+						</td>
+
+						<td>
+							${escapeHtml(
+								value(
+									physician,
+									'workDays',
+									'work_days'
+								)
+							)}
+						</td>
+
+						<td>
+							${escapeHtml(
+								value(
+									physician,
+									'startTime',
+									'start_time'
+								)
+							)}
+							–
+							${escapeHtml(
+								value(
+									physician,
+									'endTime',
+									'end_time'
+								)
+							)}
+						</td>
+					</tr>
+				`).join('')
+				: `
+					<tr>
+						<td colspan="5">
+							No physicians recorded.
+						</td>
+					</tr>
+				`;
+		}
+
+		function updatePhysicianSelects() {
+			fillSelect(
+				'#physician-id',
+				physicians,
+				'Select a physician',
+				['name', 'physicianName']
+			);
+
+			fillSelect(
+				'#block-physician-id',
+				physicians,
+				'Select a physician',
+				['name', 'physicianName']
+			);
+
+			fillSelect(
+				'#filter-physician-id',
+				physicians,
+				'All physicians',
+				['name', 'physicianName']
+			);
+		}
+
+		function updateReportDescription() {
+			const physicianSelect =
+				document.querySelector(
+					'#filter-physician-id'
+				);
+
+			const physicianName =
+				physicianSelect
+					.selectedOptions[0]
+					?.textContent ||
+				'All physicians';
+
+			const reportType =
+				document.querySelector(
+					'#schedule-view'
+				).value === 'weekly'
+					? 'Weekly'
+					: 'Daily';
+
+			const date =
+				document.querySelector(
+					'#filter-date'
+				).value ||
+				'current date';
+
+			document.querySelector(
+				'#report-description'
+			).textContent =
+				`${reportType} schedule for ` +
+				`${physicianName} beginning ${date}`;
+		}
+
+		async function requestJson(
+			url,
+			options = {}
+		) {
+			const response =
+				await fetch(url, options);
+
+			const result =
+				await response
+					.json()
+					.catch(() => ({}));
+
+			if (!response.ok) {
+				throw new Error(
+					result.message ||
+					'Unable to complete the request.'
+				);
+			}
+
+			return result;
+		}
+
+		async function postForm(form, endpoint) {
+			return requestJson(endpoint, {
+				method: 'POST',
+
+				headers: {
+					'Content-Type': 'application/json'
+				},
+
+				body: JSON.stringify(
+					formJson(form)
+				)
+			});
 		}
 
 		async function loadInitialData() {
 			try {
-				const [patientResponse, physicianResponse] =
-					await Promise.all([
-						fetch('/api/patients'),
-						fetch('/api/physicians')
-					]);
+				const [
+					patientResponse,
+					physicianResponse
+				] = await Promise.all([
+					fetch('/api/patients'),
+					fetch('/api/physicians')
+				]);
 
-				if (!patientResponse.ok || !physicianResponse.ok) {
-					throw new Error('Unable to load patients or physicians.');
+				if (
+					!patientResponse.ok ||
+					!physicianResponse.ok
+				) {
+					throw new Error(
+						'Unable to load patients or physicians.'
+					);
 				}
 
-				patients = await patientResponse.json();
-				physicians = await physicianResponse.json();
+				patients =
+					await patientResponse.json();
+
+				physicians =
+					await physicianResponse.json();
 
 				fillSelect(
 					'#patient-id',
@@ -356,202 +740,451 @@
 					['name', 'patientName']
 				);
 
-				fillSelect(
-					'#physician-id',
-					physicians,
-					'Select a physician',
-					['name', 'physicianName']
-				);
-
-				fillSelect(
-					'#block-physician-id',
-					physicians,
-					'Select a physician',
-					['name', 'physicianName']
-				);
-
-				fillSelect(
-					'#filter-physician-id',
-					physicians,
-					'All physicians',
-					['name', 'physicianName']
-				);
+				updatePhysicianSelects();
+				displayPhysicians();
 
 				await loadSchedule();
 			} catch (error) {
-				appointmentRows.innerHTML =
-					`<tr><td colspan="7">${escapeHtml(error.message)}</td></tr>`;
+				appointmentRows.innerHTML = `
+					<tr>
+						<td colspan="7">
+							${escapeHtml(error.message)}
+						</td>
+					</tr>
+				`;
+
+				document.querySelector(
+					'#schedule-message'
+				).textContent =
+					error.message;
 			}
 		}
 
 		async function loadSchedule() {
-			const filters = formJson(filterForm);
-			const query = new URLSearchParams(filters);
-			const response = await fetch(`/api/appointments?${query}`);
+			const filters =
+				formJson(filterForm);
 
-			if (!response.ok) {
-				throw new Error('Unable to load the schedule.');
-			}
+			const query =
+				new URLSearchParams(filters);
 
-			const appointments = await response.json();
+			const appointments =
+				await requestJson(
+					`/api/appointments?${query}`
+				);
 
-			const patientNames = Object.fromEntries(
-				patients.map(patient => [
-					value(patient, 'id', '_id'),
-					value(patient, 'name', 'patientName')
-				])
+			const patientNames =
+				Object.fromEntries(
+					patients.map(patient => [
+						value(patient, 'id', '_id'),
+
+						value(
+							patient,
+							'name',
+							'patientName'
+						)
+					])
+				);
+
+			const physicianNames =
+				Object.fromEntries(
+					physicians.map(physician => [
+						value(
+							physician,
+							'id',
+							'_id'
+						),
+
+						value(
+							physician,
+							'name',
+							'physicianName'
+						)
+					])
+				);
+
+			appointments.sort(
+				(first, second) => {
+					const firstDate = new Date(
+						`${first.date}T${first.time}`
+					);
+
+					const secondDate = new Date(
+						`${second.date}T${second.time}`
+					);
+
+					return firstDate - secondDate;
+				}
 			);
 
-			const physicianNames = Object.fromEntries(
-				physicians.map(physician => [
-					value(physician, 'id', '_id'),
-					value(physician, 'name', 'physicianName')
-				])
-			);
+			appointmentRows.innerHTML =
+				appointments.length
+					? appointments.map(
+						appointment => `
+							<tr>
+								<td>
+									${escapeHtml(
+										appointment.date
+									)}
+								</td>
 
-			appointments.sort((first, second) => {
-				const firstDate =
-					new Date(`${first.date}T${first.time}`);
-				const secondDate =
-					new Date(`${second.date}T${second.time}`);
+								<td>
+									${escapeHtml(
+										appointment.time
+									)}
+								</td>
 
-				return firstDate - secondDate;
-			});
+								<td>
+									${escapeHtml(
+										patientNames[
+											value(
+												appointment,
+												'patientId',
+												'patient_id'
+											)
+										] ||
+										appointment.patientName
+									)}
+								</td>
 
-			appointmentRows.innerHTML = appointments.length
-				? appointments.map(appointment => `
-					<tr>
-						<td>${escapeHtml(appointment.date)}</td>
-						<td>${escapeHtml(appointment.time)}</td>
-						<td>
-							${escapeHtml(
-								patientNames[appointment.patientId] ||
-								appointment.patientName
-							)}
-						</td>
-						<td>
-							${escapeHtml(
-								physicianNames[appointment.physicianId] ||
-								appointment.physicianName
-							)}
-						</td>
-						<td>${escapeHtml(appointment.appointmentType)}</td>
-						<td>${escapeHtml(appointment.reason)}</td>
-						<td>${escapeHtml(appointment.status || 'Scheduled')}</td>
-					</tr>
-				`).join('')
-				: '<tr><td colspan="7">No appointments found.</td></tr>';
+								<td>
+									${escapeHtml(
+										physicianNames[
+											value(
+												appointment,
+												'physicianId',
+												'physician_id'
+											)
+										] ||
+										appointment.physicianName
+									)}
+								</td>
+
+								<td>
+									${escapeHtml(
+										value(
+											appointment,
+											'appointmentType',
+											'appointment_type'
+										)
+									)}
+								</td>
+
+								<td>
+									${escapeHtml(
+										appointment.reason
+									)}
+								</td>
+
+								<td>
+									${escapeHtml(
+										appointment.status ||
+										'Scheduled'
+									)}
+								</td>
+							</tr>
+						`
+					).join('')
+					: `
+						<tr>
+							<td colspan="7">
+								No appointments found.
+							</td>
+						</tr>
+					`;
+
+			updateReportDescription();
+
+			document.querySelector(
+				'#schedule-message'
+			).textContent = '';
 		}
 
-		async function submitData(form, endpoint, messageId) {
-			const response = await fetch(endpoint, {
-				method: 'POST',
-				headers: {
-					'Content-Type': 'application/json'
-				},
-				body: JSON.stringify(formJson(form))
-			});
+		physicianForm.addEventListener(
+			'submit',
+			async event => {
+				event.preventDefault();
 
-			const result = await response.json().catch(() => ({}));
+				const message =
+					document.querySelector(
+						'#physician-message'
+					);
 
-			if (!response.ok) {
-				throw new Error(
-					result.message || 'Unable to complete the request.'
+				try {
+					const result =
+						await postForm(
+							physicianForm,
+							'/api/physicians'
+						);
+
+					message.textContent =
+						result.message ||
+						'Physician saved successfully.';
+
+					physicianForm.reset();
+
+					await loadInitialData();
+				} catch (error) {
+					message.textContent =
+						error.message;
+				}
+			}
+		);
+
+		appointmentForm.addEventListener(
+			'submit',
+			async event => {
+				event.preventDefault();
+
+				const message =
+					document.querySelector(
+						'#appointment-message'
+					);
+
+				const data =
+					formJson(appointmentForm);
+
+				if (!data.searchOtherPhysicians) {
+					data.searchOtherPhysicians =
+						'false';
+				}
+
+				try {
+					const result =
+						await requestJson(
+							'/api/appointments',
+							{
+								method: 'POST',
+
+								headers: {
+									'Content-Type':
+										'application/json'
+								},
+
+								body:
+									JSON.stringify(data)
+							}
+						);
+
+					message.textContent =
+						result.message ||
+						'Appointment scheduled successfully.';
+
+					appointmentForm.reset();
+					setDefaultDates();
+
+					await loadSchedule();
+				} catch (error) {
+					message.textContent =
+						error.message;
+				}
+			}
+		);
+
+		blockForm.addEventListener(
+			'submit',
+			async event => {
+				event.preventDefault();
+
+				const message =
+					document.querySelector(
+						'#block-message'
+					);
+
+				const start = new Date(
+					document.querySelector(
+						'#block-start'
+					).value
 				);
-			}
 
-			document.querySelector(messageId).textContent =
-				result.message || 'Saved successfully.';
-
-			form.reset();
-			setDefaultDates();
-			await loadSchedule();
-		}
-
-		appointmentForm.addEventListener('submit', async event => {
-			event.preventDefault();
-
-			try {
-				await submitData(
-					appointmentForm,
-					'/api/appointments',
-					'#appointment-message'
+				const end = new Date(
+					document.querySelector(
+						'#block-end'
+					).value
 				);
-			} catch (error) {
-				document.querySelector('#appointment-message').textContent =
-					error.message;
-			}
-		});
 
-		blockForm.addEventListener('submit', async event => {
-			event.preventDefault();
+				if (end <= start) {
+					message.textContent =
+						'The end time must be after the start time.';
 
-			try {
-				await submitData(
-					blockForm,
-					'/api/blocked-times',
-					'#block-message'
-				);
-			} catch (error) {
-				document.querySelector('#block-message').textContent =
-					error.message;
-			}
-		});
-
-		filterForm.addEventListener('submit', async event => {
-			event.preventDefault();
-
-			try {
-				await loadSchedule();
-			} catch (error) {
-				document.querySelector('#schedule-message').textContent =
-					error.message;
-			}
-		});
-
-		document.querySelector('#next-available')
-			.addEventListener('click', async () => {
-				const physicianId =
-					document.querySelector('#physician-id').value;
-
-				const appointmentType =
-					appointmentForm.elements.appointmentType.value;
-
-				if (!physicianId || !appointmentType) {
-					document.querySelector('#appointment-message').textContent =
-						'Select a physician and appointment type first.';
 					return;
 				}
 
 				try {
-					const query = new URLSearchParams({
-						physicianId,
-						appointmentType
-					});
-
-					const response = await fetch(
-						`/api/appointments/next-available?${query}`
-					);
-
-					const result = await response.json();
-
-					if (!response.ok) {
-						throw new Error(
-							result.message ||
-							'No available appointment was found.'
+					const result =
+						await postForm(
+							blockForm,
+							'/api/blocked-times'
 						);
-					}
 
-					appointmentForm.elements.date.value = result.date;
-					appointmentForm.elements.time.value = result.time;
+					message.textContent =
+						result.message ||
+						'Physician time blocked successfully.';
 
-					document.querySelector('#appointment-message').textContent =
-						`Next available time: ${result.date} at ${result.time}`;
+					blockForm.reset();
 				} catch (error) {
-					document.querySelector('#appointment-message').textContent =
+					message.textContent =
 						error.message;
 				}
-			});
+			}
+		);
+
+		filterForm.addEventListener(
+			'submit',
+			async event => {
+				event.preventDefault();
+
+				try {
+					await loadSchedule();
+				} catch (error) {
+					document.querySelector(
+						'#schedule-message'
+					).textContent =
+						error.message;
+				}
+			}
+		);
+
+		document.querySelector(
+			'#block-length'
+		).addEventListener(
+			'change',
+			event => {
+				const minutes =
+					Number(event.target.value);
+
+				const startValue =
+					document.querySelector(
+						'#block-start'
+					).value;
+
+				if (!minutes || !startValue) {
+					return;
+				}
+
+				const endDate =
+					new Date(startValue);
+
+				endDate.setMinutes(
+					endDate.getMinutes() + minutes
+				);
+
+				const offset =
+					endDate.getTimezoneOffset();
+
+				const localEnd =
+					new Date(
+						endDate.getTime() -
+						offset * 60000
+					)
+						.toISOString()
+						.slice(0, 16);
+
+				document.querySelector(
+					'#block-end'
+				).value =
+					localEnd;
+			}
+		);
+
+		document.querySelector(
+			'#block-start'
+		).addEventListener(
+			'change',
+			() => {
+				document.querySelector(
+					'#block-length'
+				).dispatchEvent(
+					new Event('change')
+				);
+			}
+		);
+
+		document.querySelector(
+			'#next-available'
+		).addEventListener(
+			'click',
+			async () => {
+				const physicianId =
+					document.querySelector(
+						'#physician-id'
+					).value;
+
+				const appointmentType =
+					appointmentForm
+						.elements
+						.appointmentType
+						.value;
+
+				const searchOtherPhysicians =
+					appointmentForm
+						.elements
+						.searchOtherPhysicians
+						.checked
+						? 'true'
+						: 'false';
+
+				const message =
+					document.querySelector(
+						'#appointment-message'
+					);
+
+				if (
+					!physicianId ||
+					!appointmentType
+				) {
+					message.textContent =
+						'Select a physician and appointment type first.';
+
+					return;
+				}
+
+				try {
+					const query =
+						new URLSearchParams({
+							physicianId,
+							appointmentType,
+							searchOtherPhysicians
+						});
+
+					const result =
+						await requestJson(
+							`/api/appointments/next-available?${query}`
+						);
+
+					appointmentForm
+						.elements
+						.date
+						.value =
+							result.date;
+
+					appointmentForm
+						.elements
+						.time
+						.value =
+							result.time;
+
+					if (result.physicianId) {
+						appointmentForm
+							.elements
+							.physicianId
+							.value =
+								result.physicianId;
+					}
+
+					message.textContent =
+						`Next available appointment: ` +
+						`${result.date} at ${result.time}` +
+						(
+							result.physicianName
+								? ` with ${result.physicianName}.`
+								: '.'
+						);
+				} catch (error) {
+					message.textContent =
+						error.message;
+				}
+			}
+		);
 
 		setDefaultDates();
 		loadInitialData();
