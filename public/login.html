@@ -1,62 +1,71 @@
 <!DOCTYPE html>
 <html lang="en">
-
 <head>
-    <meta charset="UTF-8">
-
-    <meta
-        name="viewport"
-        content="width=device-width, initial-scale=1.0"
-    >
-
-    <title>Health Track</title>
-
-    <link
-        rel="stylesheet"
-        href="/css/styles.css"
-    >
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Login - Health Track</title>
+  <link rel="stylesheet" href="/css/styles.css">
 </head>
-
 <body>
+    
+  <div class="page-container">
+    <h1>Health Track</h1>
+    <h2>Login</h2>
 
-    <div class="page-container">
+<nav class="nav">
+    <a href="/home.html">Home</a>
+</nav>
 
-        <h1>Health Track</h1>
+    <section class="section" style="max-width: 450px;">
+      <form id="loginForm">
+        <label for="username">Username</label>
+        <input id="username" name="username" type="text" autocomplete="username" required>
+        <label for="password">Password</label>
+        <input id="password" name="password" type="password" autocomplete="current-password" required>
+        <button id="loginButton" type="submit">Log In</button>
+        <p id="loginMessage" role="alert" aria-live="polite"></p>
+      </form>
 
-        <h2>Login Page</h2>
+<p id="createAccountOption">
+    Don't have an account?
+    <button type="button" id="showRegister">
+        Create Account
+    </button>
+</p>
 
+<form id="registerForm" hidden>
+    <h2>Create Account</h2>
 
-        <!-- NAVIGATION BAR -->
-        <nav class="nav">
+    <label for="newUsername">Username</label>
+    <input id="newUsername" type="text" required>
 
-         <a
-                href="/"
-                class="active"
-            >
-                Home
-            </a>
+    <label for="employeeNumber">Employee Number</label>
+    <input id="employeeNumber" type="text" required>
 
-        </nav>
+    <label for="jobTitle">Job Title</label>
+    <input id="jobTitle" type="text" required>
 
+    <label for="newPassword">Password (12+ characters)</label>
+    <input id="newPassword" type="password"
+           minlength="12" required>
 
-        <!-- MAIN HOME SECTION -->
-        <section class="section">
+    <label for="confirmPassword">Confirm Password</label>
+    <input id="confirmPassword" type="password"
+           minlength="12" required>
 
-            <h2>Account Info: </h2>
+    <button type="submit" id="registerButton">
+        Create Account
+    </button>
 
-            <p>
+    <p id="registerMessage" role="alert"></p>
 
-            </p>
+    <button type="button" id="showLogin">
+        Back to Login
+    </button>
+</form>
 
-        </section>
-
-
-    </div>
-
-
-    <script src="/js/common.js"></script>
-
+    </section>
+  </div>
+  <script src="/js/login.js"></script>
 </body>
-
 </html>
-```

@@ -448,4 +448,82 @@ td button {
     .login-link {
     margin-left: auto;
 }
+
+
+/* Navbar Sign Out Button */
+.nav .signout-btn {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-left: auto;
+    padding: 15px 24px;
+    background: transparent;
+    border: none;
+    color: white;
+    font: inherit;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+.nav .signout-btn:hover {
+    background-color: #3f5363;
+}
+
+@media (max-width: 700px) {
+    .nav .signout-btn {
+        margin-left: 0;
+    }
+}
+
+}
+
+
+/* Responsive navigation */
+.nav {
+    display: flex;
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: stretch;
+}
+
+.nav a {
+    flex: 1 1 125px;
+    min-width: 0;
+    padding: 13px 14px;
+    text-align: center;
+    white-space: normal;
+}
+
+/* Single white Sign Out icon/text */
+.nav .signout-link {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    margin-left: auto;
+    color: white;
+    background: transparent;
+    border: none;
+    white-space: nowrap;
+    flex: 0 1 125px;
+}
+
+.nav .signout-link svg {
+    flex-shrink: 0;
+}
+
+.nav .signout-link:hover {
+    background-color: #3f5363;
+}
+
+@media (max-width: 700px) {
+    .nav {
+        flex-direction: row;
+    }
+
+    .nav a,
+    .nav .signout-link {
+        flex: 1 1 42%;
+        margin-left: 0;
+    }
 }

@@ -1,6 +1,8 @@
+const { setupAuth } = require("./auth");
 const express = require("express");
 const Database = require("better-sqlite3");
 const path = require("path");
+const { setup } = require('./auth');
 
 const app = express();
 
@@ -16,6 +18,8 @@ db.pragma("foreign_keys = ON");
 // ========================================
 
 app.use(express.json());
+
+setupAuth(app,db);
 
 app.use(
     express.static(

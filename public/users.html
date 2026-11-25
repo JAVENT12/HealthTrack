@@ -1,0 +1,83 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>User Management - Health Track</title>
+
+    <link rel="stylesheet" href="/css/styles.css">
+</head>
+
+<body>
+    <div class="page-container">
+
+        <h1>Health Track</h1>
+        <h2>User Management</h2>
+
+        <nav class="nav">
+            <a href="/index.html">Home</a>
+
+            <a href="/Inventory.html">
+                Equipment Inventory
+            </a>
+
+            <a href="/maintenance.html">
+                Maintenance Records
+            </a>
+
+            <a href="/patient-records.html">
+                Patient Records
+            </a>
+
+            <a href="/physician-scheduler.html">
+                Physician Scheduler
+            </a>
+
+            <a href="/pharmacy.html">
+                Pharmacy
+            </a>
+
+            <a href="/users.html" class="active">
+                User Management
+            </a>
+
+            <a href="/login.html" class="login-link">
+                Login
+            </a>
+        </nav>
+
+        <section class="section">
+            <h2>Authorized Users</h2>
+
+            <p>
+                Staff can access Health Track modules.
+                Administrators can manage user roles.
+            </p>
+
+            <table>
+                <thead>
+                    <tr>
+                        <th>Username</th>
+                        <th>Employee Number</th>
+                        <th>Job Title</th>
+                        <th>Role</th>
+                    </tr>
+                </thead>
+
+                <tbody id="usersTable"></tbody>
+            </table>
+
+            <p id="userMessage"
+               role="status"
+               aria-live="polite"></p>
+
+        </section>
+    </div>
+
+    <script src="/js/common.js"></script>
+    <script src="/js/users.js"></script>
+</body>
+</html>
