@@ -1,313 +1,130 @@
 # Health Track
 
-Health Track is a browser-based healthcare management application developed for CS 532. The project combines multiple clinic functions into one web application, including patient records, physician scheduling, pharmacy tracking, equipment inventory, and maintenance records.
+**CS 532 | Team Luigi**
 
-The application uses a simple client-server architecture:
-
-```text
-Browser / UI
-     ↓
-Node.js + Express
-     ↓
-SQLite Database
-```
+Health Track is a browser-based clinic management prototype that brings patient records, scheduling, pharmacy workflows, and equipment maintenance into one application. The project uses a shared interface and a Node.js/Express server with SQLite for local data storage.
 
 ## Features
 
-Current Health Track functionality includes:
+- **Equipment Inventory:** Add, view, search, edit, and remove equipment records, including ownership, purchase, and warranty information.
+- **Maintenance Records:** Create, review, update, and delete maintenance entries associated with equipment.
+- **Electronic Patient Records:** Patient and encounter information with a print-friendly view.
+- **Physician Scheduler:** Appointment scheduling with validation and daily/weekly views.
+- **Pharmacy Orders:** Pharmacy order-tracking workflow.
+- **Authentication:** Account registration, bcrypt password hashing, session-based login, and sign-out.
+- **User Management:** Staff can access regular modules; admins can view accounts and change roles.
 
-- Electronic Patient Records
-- Physician scheduling
-- Equipment inventory
-- Equipment maintenance tracking
-- Pharmacy order tracking
-- Shared navigation between modules
-- Basic home page
-- Login interface shell
-- Printable patient and scheduling reports
-- SQLite persistent data storage
+Lab order tracking and insurance/billing are part of the broader project scope; feature coverage depends on subsystem integration.
 
-Additional functionality such as authentication, user roles, Lab Order Tracking, and Insurance Billing is still being completed.
+## Technology
 
-## Technology Stack
-
-- HTML
-- CSS
-- JavaScript
-- Node.js
-- Express
-- SQLite
-- Git / GitHub
+- **Frontend:** HTML, CSS, JavaScript
+- **Backend:** Node.js, Express
+- **Database:** SQLite (`better-sqlite3`)
+- **Authentication:** `bcryptjs`, `express-session`
+- **Version Control:** Git and GitHub
 
 ## Project Structure
 
 ```text
 HealthCareApp/
-│
-├── DesignDoc Non-code/
-│
 ├── public/
-│   ├── css/
-│   │   └── styles.css
-│   │
+│   ├── css/styles.css
 │   ├── js/
-│   │   ├── common.js
-│   │   ├── index.js
-│   │   ├── inventory.js
-│   │   ├── maintenance.js
-│   │   └── pharmacy.js
-│   │
-│   ├── home.html
-│   ├── index.html
-│   ├── Inventory.html
 │   ├── login.html
+│   ├── users.html
+│   ├── Inventory.html
 │   ├── maintenance.html
-│   ├── patient-records.html
-│   ├── pharmacy.html
-│   └── physician-scheduler.html
-│
+│   └── ...
+├── server.js
+├── auth.js
 ├── healthtrack.db
+├── create-user.js
+├── delete-user.js
+├── grant-access.js
 ├── package.json
-├── package-lock.json
-└── server.js
+└── package-lock.json
 ```
 
-## How the Application Works
+The `public/` folder contains browser-facing HTML, CSS, and JavaScript. Server code, password verification, and the SQLite database stay outside `public/`.
 
-The front end consists of HTML, CSS, and client-side JavaScript.
+## Getting Started
 
-The JavaScript handles actions such as:
+Install Node.js, then open PowerShell in the project directory.
 
-- Form submissions
-- Button clicks
-- Input validation
-- API requests
-- Search and filtering
-- Updating tables and page content
+**Install dependencies:**
 
-The browser communicates with the Express server through API routes.
-
-Example:
-
-```text
-maintenance.html
-      ↓
-maintenance.js
-      ↓
-GET /api/maintenance
-      ↓
-server.js
-      ↓
-SQLite query
-      ↓
-healthtrack.db
-      ↓
-JSON response
-      ↓
-Maintenance table updates
+```powershell
+npm.cmd install
 ```
 
-The browser does not communicate directly with SQLite. Client-side JavaScript sends HTTP requests to the Express server, and `server.js` performs the database operations.
+**Configure the session secret:**
 
-## CRUD Operations
-
-Health Track uses standard CRUD operations.
-
-| CRUD Operation | HTTP Method | Purpose |
-|---|---|---|
-| Create | POST | Add a new record |
-| Read | GET | Retrieve records |
-| Update | PUT | Modify an existing record |
-| Delete | DELETE | Remove a record |
-
-Example Maintenance API routes:
-
-```text
-GET    /api/maintenance
-POST   /api/maintenance
-PUT    /api/maintenance/:id
-DELETE /api/maintenance/:id
+```powershell
+$env:SESSION_SECRET = node -e "console.log(require('node:crypto').randomBytes(32).toString('hex'))"
 ```
 
-## Equipment Inventory and Maintenance
+**Create an initial account:**
 
-The Equipment Inventory and Maintenance subsystem supports:
-
-- Adding equipment
-- Viewing equipment
-- Editing equipment
-- Deleting equipment
-- Searching equipment
-- Owned and leased equipment information
-- Creating maintenance records
-- Updating maintenance status
-- Recording maintenance resolutions
-- Viewing maintenance history
-
-Example maintenance flow:
-
-```text
-User submits maintenance form
-        ↓
-maintenance.js
-        ↓
-POST /api/maintenance
-        ↓
-Express route in server.js
-        ↓
-SQL INSERT
-        ↓
-SQLite
-        ↓
-healthtrack.db
-        ↓
-Response returned to browser
+```powershell
+node create-user.js
 ```
 
-## Electronic Patient Record
+Select `admin` when creating the administrator account. Other accounts can be registered through the login page.
 
-The Electronic Patient Record subsystem includes patient demographic and medical information such as:
+**Start the application:**
 
-- Patient information
-- Current medications
-- Scheduled appointments
-- Medical encounters
-- Practitioner information
-- Patient complaints
-- Vital signs
-- Notes
-- Diagnosis
-- Treatment plans
-- Lab orders
-- Pharmacy orders
-- Specialist referrals
-- Follow-up recommendations
-
-Patient records can also be formatted for printing.
-
-## Physician Scheduler
-
-The Physician Scheduler supports:
-
-- Physician work schedules
-- Patient appointment creation
-- Existing patient selection from the EPR
-- 30-minute appointment slots
-- Scheduling within a two-month window
-- Appointment validation
-- Daily schedule views
-- Weekly schedule views
-- Printable schedule reports
-
-The Scheduler integrates with the Electronic Patient Record so patient information can be reused instead of entered again.
-
-## Pharmacy Order Tracking
-
-The Pharmacy subsystem supports prescription and medication management, including:
-
-- Prescription records
-- Medication information
-- Prescription lookup
-- Medication lookup
-- Pharmacy reporting
-
-## Database
-
-Health Track currently uses SQLite.
-
-The application database is stored in:
-
-```text
-healthtrack.db
-```
-
-Major logical entities include:
-
-```text
-Patient
-Physician
-Appointment
-Medical Encounter
-Prescription
-Medication
-Equipment
-Maintenance Record
-```
-
-Related records are connected using IDs such as patient IDs, physician IDs, and equipment IDs.
-
-## Running the Project
-
-### Requirements
-
-Install Node.js before running the application.
-
-Node.js 24 LTS was used during development.
-
-### Install Dependencies
-
-From the project directory:
-
-```bash
-npm install
-```
-
-### Start the Server
-
-```bash
+```powershell
 node server.js
 ```
 
-The terminal should display the local server address configured in `server.js`.
+Open the local address shown by the server, typically `http://localhost:3000`.
 
-Open that address in a web browser to access Health Track.
+## System Architecture
 
-## Git Workflow
+1. The browser sends requests to Express using JavaScript `fetch()`.
+2. Express processes requests and interacts with SQLite.
+3. SQLite stores records and account information.
+4. The frontend displays the returned data.
+5. Authentication middleware checks sessions and enforces admin permissions.
 
-Before making changes:
+## Authentication and User Roles
 
-```bash
-git status
-git pull --rebase origin main
-git status
-```
+Health Track uses session-based authentication.
 
-After making changes:
+- **Registration:** New accounts are created as staff.
+- **Login:** Passwords are verified against stored bcrypt hashes.
+- **Sessions:** Express maintains authenticated sessions.
+- **Staff:** Access to regular clinic modules.
+- **Admin:** Regular access plus user management and role changes.
+- **Sign Out:** Destroys the active session.
 
-```bash
-git add .
-git commit -m "Describe your changes"
-git pull --rebase origin main
-git push origin main
-```
+Email password recovery and admin password-reset controls have not been implemented.
 
-## Team Luigi
+## Algorithm Efficiency
 
-Health Track was developed by Team Luigi for CS 532.
+The maintenance table uses linear traversal to display returned records.
 
-### Team Members
+| Algorithm | Complexity | Application |
+|---|---|---|
+| Role validation | O(1) | Checks the account role |
+| Linear traversal | O(n) | Displays maintenance records |
+| Binary search | O(log n) | Comparison only |
+| Bubble sort | O(n²) | Comparison only |
 
-- Jason Ventura
-  - Test Manager
-  - Equipment Inventory and Maintenance
-  - Express / SQLite application setup
-  - Shared navigation and integration support
+SQLite's indexing and bcrypt's cryptographic operations are library functionality, not custom algorithms implemented by our team.
 
-- Meshach Williams
-  - Project Manager
-  - Electronic Patient Record
+## Team Members
 
-- Suber Ebrahim
-  - UI / Design
+- **Meshach Williams:** Project Manager; Electronic Patient Records
+- **Jason Ventura:** Test Manager; Equipment Inventory & Maintenance; server/authentication and integration support
+- **Diya Vats:** Physician Scheduler
+- **Maggi Savajiyani:** Pharmacy Order Tracking
+- **Suber Ebrahim:** Interface design and styling
+- **Yingrui Chen:** Requirements and documentation
 
-- Yingrui Chen
-  - Requirements analysis
-  - Use cases
-  - Requirements tracking
+## Project Status
 
-- Diya Vats
-  - Physician Scheduler
+Health Track is an academic software prototype developed for CS 532. It demonstrates integrated clinic workflows, database persistence, CRUD operations, authentication, and role-based access.
 
-- Maggi Savajiyani
-  - Pharmacy Order Tracking
-
+The application uses test data and is not intended for deployment with real patient information.
